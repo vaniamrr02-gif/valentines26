@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Red Heart Quest</title>
+
+<style>
+body{
+  background:#8b0000;
+  color:white;
+  font-family:'Courier New', monospace;
+  text-align:center;
+  padding:30px;
+}
+.game{
+  background:#b11226;
+  border:4px solid white;
+  border-radius:20px;
+  padding:25px;
+  max-width:520px;
+  margin:auto;
+}
+button{
+  background:white;
+  color:#b11226;
+  border:none;
+  padding:12px 22px;
+  margin:8px;
+  border-radius:14px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:hover{ background:#ffe6e6; }
+input{
+  padding:10px;
+  border-radius:10px;
+  border:none;
+  margin:10px;
+  width:70%;
+}
+.hud{
+  display:flex;
+  justify-content:space-between;
+  font-size:14px;
+  margin-bottom:10px;
+}
+.jump{ animation:jump .45s; }
+@keyframes jump{
+  0%{transform:translateY(0)}
+  50%{transform:translateY(-22px)}
+  100%{transform:translateY(0)}
+}
+.achievement{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  background:#1b2838;
+  color:#c7d5e0;
+  border:2px solid #66c0f4;
+  border-radius:12px;
+  padding:14px 18px;
+  display:none;
+  max-width:320px;
+}
+.achievement strong{ color:#66c0f4; }
+.princesa{ font-size:22px; margin-top:10px; }
+</style>
+</head>
+
+<body>
+
+<div class="game" id="pantalla">
+  <h2>❤️ RED HEART QUEST ❤️</h2>
+  <p>Ingresa tu nickname</p>
+  <input id="nickInput" placeholder="Ej: MiJugadorFavorito">
+  <p>Selecciona tu personaje</p>
+  <button onclick="start('👨‍🚀 Aventurero')">👨‍🚀 Aventurero</button>
+  <button onclick="start('🧙‍♂️ Guerrero')">🧙‍♂️ Guerrero</button>
+  <button onclick="start('🐉 Saiyajin')">🐉 Saiyajin</button>
+</div>
+
+<div class="achievement" id="logro">
+  🏆 <strong>Logro desbloqueado</strong><br>
+  Amor Verdadero<br>
+  <small id="logroNick"></small>
+</div>
+
+<audio id="click" src="https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.wav"></audio>
+<audio id="correcto" src="https://assets.mixkit.co/sfx/preview/mixkit-arcade-bonus-229.wav"></audio>
+<audio id="error" src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.wav"></audio>
+<audio id="win" src="https://assets.mixkit.co/sfx/preview/mixkit-video-game-win-2016.wav"></audio>
+
+<script>
+const pantalla = document.getElementById("pantalla");
+
+let vidas = 3;
+let nickname = "";
+let personaje = "";
+
+function play(id){
+  const s = document.getElementById(id);
+  s.currentTime = 0;
+  s.play();
+}
+
+function start(p){
+  play('click');
+  const n = document.getElementById("nickInput").value.trim();
+  if(!n){ alert("Ingresa tu nickname ❤️"); return; }
+  nickname = n;
+  personaje = p;
+  nivel1();
+}
+
+function hud(){
+  return `<div class="hud">
+    <div>❤️ ${vidas}</div>
+    <div>${nickname} ${personaje}</div>
+  </div>`;
+}
+
+function shuffle(arr){
+  return arr.sort(()=>Math.random()-0.5);
+}
+
+function nivel1(){
+  const ops = shuffle([
+    {t:"7 de abril", ok:true},
+    {t:"14 de febrero"},
+    {t:"1 de enero"}
+  ]);
+
+  pantalla.innerHTML = `${hud()}
+    <h3 class="jump">🍄 NIVEL 1</h3>
+    <p>¿Cuándo es nuestro aniversario?</p>
+    ${ops.map(o =>
+      `<button onclick="${o.ok ? 'bien(nivel2)' : 'mal()'}">${o.t}</button>`
+    ).join("")}
+  `;
+}
+
+function nivel2(){
+  const ops = shuffle([
+    {t:"Tacos de asada", ok:true},
+    {t:"Hot cakes"},
+    {t:"Café fancy"}
+  ]);
+
+  pantalla.innerHTML = `${hud()}
+    <h3 class="jump">🍓 NIVEL 2</h3>
+    <p>¿Lugar favorito para desayunar juntos?</p>
+    ${ops.map(o =>
+      `<button onclick="${o.ok ? 'bien(nivel3)' : 'mal()'}">${o.t}</button>`
+    ).join("")}
+  `;
+}
+
+function nivel3(){
+  const ops = shuffle([
+    {t:"Husky", ok:true},
+    {t:"Golden"},
+    {t:"Chihuahua"}
+  ]);
+
+  pantalla.innerHTML = `${hud()}
+    <h3 class="jump">🐾 NIVEL 3</h3>
+    <p>¿Qué perrito queremos adoptar?</p>
+    ${ops.map(o =>
+      `<button onclick="${o.ok ? 'finalNormal()' : 'mal()'}">${o.t}</button>`
+    ).join("")}
+  `;
+}
+
+function bien(next){
+  play('correcto');
+  next();
+}
+
+function mal(){
+  play('error');
+  vidas--;
+  if(vidas <= 0){
+    pantalla.innerHTML = `
+      <h2>💔 GAME OVER</h2>
+      <p>El amor es insistir…</p>
+      <button onclick="location.reload()">Reintentar</button>`;
+  } else {
+    alert("Fallaste… pero el amor sigue ❤️");
+  }
+}
+
+function finalNormal(){
+  play('win');
+  mostrarLogro();
+  pantalla.innerHTML = `
+    <h2 class="jump">👑 PRINCESA RESCATADA 👑</h2>
+    <div class="princesa">Princesa: Vania ❤️</div>
+    <p>
+      No importa el nivel ni la dificultad,<br>
+      contigo siempre quiero seguir jugando ❤️
+    </p>
+    <h3>¿Quieres ser mi Valentín?</h3>
+    <button onclick="play('click');alert('❤️ MISIÓN COMPLETADA ❤️')">SÍ</button>
+    <button onclick="play('click');finalSecreto()">OBVIO</button>`;
+}
+
+function finalSecreto(){
+  pantalla.innerHTML = `
+    <h2 class="jump">💍 FINAL SECRETO 💍</h2>
+    <p><strong>${nickname}</strong>, desbloqueaste el final legendario.</p>
+    <p>✨ 0.1% de jugadores lo logran ✨</p>
+    <p>Elegirnos todos los días, incluso cuando la partida se complica ❤️</p>`;
+}
+
+function mostrarLogro(){
+  const l = document.getElementById("logro");
+  document.getElementById("logroNick").innerText =
+    nickname + " desbloqueó este logro";
+  l.style.display = "block";
+  setTimeout(()=>{ l.style.display="none"; }, 4500);
+}
+</script>
+
+</body>
+</html>
